@@ -1,37 +1,56 @@
-Gmail Threat Scanner & Security Scorer
-A comprehensive security tool designed to detect and score potential phishing threats in Gmail. This project consists of a Google Apps Script Add-on for the user interface and a FastAPI (Python) Backend containerized with Docker for deep security analysis.
+# Gmail Threat Scanner & Security Scorer
 
-🚀 Features
-The system evaluates emails based on a multi-layered security scoring engine (0-100 score):
+A comprehensive security tool designed to detect and score potential phishing threats in Gmail. This project consists of a Google Apps Script Add-on for the user interface and a containerized FastAPI (Python) Backend for deep security analysis.
 
-Trusted Domains Whitelist: Automatically identifies and trusts emails from verified domains like google.com or openu.ac.il.
+## 🚀 Overview
+The **Malicious Email Scorer** evaluates emails based on a multi-layered security engine. It assigns a risk score (0-100) and provides a clear verdict (SAFE, SUSPICIOUS, or DANGEROUS) to help users identify phishing attempts before they interact with malicious content.
 
-Thread Analysis: Distinguishes between new unsolicited emails and ongoing conversations to reduce false positives.
+## 🛠️ System Architecture & Design Decisions
+The solution is split into two main components to balance user experience with sophisticated analysis:
 
-Executable Detection: Scans attachments for dangerous file extensions (.exe, .vbs, .bat, etc.).
+1.  **Gmail Add-on (Frontend):** Built using Google Apps Script. It provides the UI directly within the Gmail interface.
+2.  **FastAPI Backend (Analysis Engine):** A Python-based service that handles the heavy lifting of security logic.
 
-Authentication Check (SPF): Analyzes raw email headers to verify sender identity via SPF status.
+### Why this architecture?
+* **Decoupling:** Separating the UI from the logic allows for independent scaling and easier updates to the scoring algorithm without touching the Google Workspace configuration.
+* **Security:** Sensitive analysis logic is kept on a controlled backend.
+* **Simulation Mode:** For demonstration purposes, the Add-on includes a **Local Simulation Mode**. This ensures the tool remains functional even without a deployed public endpoint, maintaining 100% logic consistency with the Python backend.
 
-Link Analysis: Detects external URLs and warns users about potential malicious redirects.
+## 🛡️ Security Scoring Logic
+The engine evaluates the following markers:
 
-Keyword Heuristics: Identifies suspicious keywords like "password", "urgent", or "bank".
+| Feature | Description | Risk Impact |
+| :--- | :--- | :--- |
+| **Trusted Domains** | Whitelist of high-reputation domains (e.g., google.com, openu.ac.il). | **Immediate Trust** |
+| **SPF Authentication** | Checks the Sender Policy Framework status from email headers. | **High** |
+| **Executable Detection** | Scans attachments for dangerous extensions (.exe, .vbs, .bat). | **Critical** |
+| **Link Analysis** | Detects external URLs that might lead to phishing sites. | **Medium** |
+| **Keyword Heuristics** | Scans for urgency and credential-related terms (e.g., "password", "urgent"). | **Medium** |
+| **Thread Context** | Distinguishes between new unsolicited emails and ongoing threads. | **Low** |
 
-🛠️ Project Structure
+## 💻 Technical Stack
+* **Frontend:** Google Apps Script (Javascript), Card Service API.
+* **Backend:** Python 3.9, FastAPI, Pydantic, Uvicorn.
+* **DevOps:** Docker, Clasp (Command Line Apps Script Projects).
 
-/addOn: Contains the Google Apps Script code (code.js and appsscript.json) used for the Gmail interface.
+## 🐳 Getting Started (Docker)
+To run the analysis engine locally:
 
-/backend: Contains the Python FastAPI logic (main.py) and the Dockerfile for containerization.
+1.  Navigate to the `/backend` folder.
+2.  **Build the image:**
+    ```bash
+    docker build -t email-security-backend .
+    ```
+3.  **Run the container:**
+    ```bash
+    docker run -p 8000:8000 email-security-backend
+    ```
+4.  **Interactive API Docs:** Access [http://localhost:8000/docs](http://localhost:8000/docs) to test the analysis endpoint.
 
-💻 Local Simulation Mode
-To simplify demonstration, the Gmail Add-on currently runs in Simulation Mode. All security logic and scoring are performed locally within the Apps Script environment, ensuring seamless operation without external network dependencies while maintaining 100% logic consistency with the Python Backend.
+## 📋 Security Considerations & Trade-offs
+* **Data Privacy:** Only essential email metadata (headers, plain body) is processed to minimize exposure.
+* **Input Validation:** All inputs are treated as untrusted. The backend uses Pydantic for strict schema validation.
+* **Performance vs. Depth:** The local simulation mode in the Add-on prioritizes low latency for the user, while the Backend is designed for deeper asynchronous analysis.
 
-🐳 Running the Backend (Docker)
-To test the advanced security API:
-
-Navigate to the backend folder.
-
-Build the image: docker build -t email-security-backend ..
-
-Run the container: docker run -p 8000:8000 email-security-backend.
-
-Access interactive docs at: http://localhost:8000/docs.
+---
+*Developed as part of the Upwind Security Engineering Bootcamp Home Assignment.*
