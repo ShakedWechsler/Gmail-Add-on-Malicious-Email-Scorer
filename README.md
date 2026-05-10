@@ -17,6 +17,7 @@ Link Analysis: Detects external URLs and warns users about potential malicious r
 Keyword Heuristics: Identifies suspicious keywords like "password", "urgent", or "bank".
 
 🛠️ Project Structure
+
 /addOn: Contains the Google Apps Script code (code.js and appsscript.json) used for the Gmail interface.
 
 /backend: Contains the Python FastAPI logic (main.py) and the Dockerfile for containerization.
