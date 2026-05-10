@@ -51,6 +51,3 @@ To run the analysis engine locally:
 * **Data Privacy:** Only essential email metadata (headers, plain body) is processed to minimize exposure.
 * **Input Validation:** All inputs are treated as untrusted. The backend uses Pydantic for strict schema validation.
 * **Performance vs. Depth:** The local simulation mode in the Add-on prioritizes low latency for the user, while the Backend is designed for deeper asynchronous analysis.
-
----
-*Developed as part of the Upwind Security Engineering Bootcamp Home Assignment.*
